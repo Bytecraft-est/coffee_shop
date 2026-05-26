@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>3D Slider</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/dönme.css">
+    <style>
+        .language-switcher {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(93, 64, 55, 0.9);
+            border-radius: 25px;
+            padding: 5px 10px;
+            display: flex;
+            gap: 5px;
+        }
+        .language-switcher button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .language-switcher button.active {
+            background: #FFB74D;
+            color: #5D4037;
+        }
+        .language-switcher button:hover {
+            background: rgba(255, 183, 77, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="language-switcher">
+        <button onclick="setLanguage('tr')" id="lang-tr" class="active">TR</button>
+        <button onclick="setLanguage('en')" id="lang-en">EN</button>
+    </div>
+    
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader">
+        <div class="loader-coffee">☕</div>
+    </div>
+    
+    <!-- Custom Cursor -->
+    <div id="customCursor" class="custom-cursor"></div>
+    <div id="cursorDot" class="cursor-dot"></div>
+    
+    <!-- Scroll Progress Bar -->
+    <div id="scrollProgress" class="scroll-progress"></div>
+    
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑</button>
+    
+    <div id="coffee-followers" class="coffee-followers"></div>
+    <div id="coffee-rain-container"></div>
+    <canvas id="coffee-stain-canvas"></canvas>
+<header class="navbar">
+    <img src="/static/logo.png.png" alt="Logo" class="logo">
+    <nav class="nav-links">
+        <a href="#about" data-tr="Hakkımızda" data-en="About Us">Hakkımızda</a>
+        <a href="#menu" data-tr="Menü" data-en="Menu">Menü</a>
+        <a href="#bestsellers" data-tr="🏆 En Çok Satanlar" data-en="🏆 Best Sellers">🏆 En Çok Satanlar</a>
+        <a href="#discounts" data-tr="🔥 İndirimler" data-en="🔥 Discounts">🔥 İndirimler</a>
+        <a href="#gallery" data-tr="Galeri" data-en="Gallery">Galeri</a>
+        <a href="#reservation" data-tr="Rezervasyon" data-en="Reservation">Rezervasyon</a>
+        <a href="#gift" data-tr="Hediye" data-en="Gift">Hediye</a>
+        <a href="#game" data-tr="Oyun" data-en="Game">Oyun</a>
+        <a href="#contact" data-tr="İletişim" data-en="Contact">İletişim</a>
+        <div class="favorites-icon" id="favoritesIcon" onclick="openFavorites()">
+            ❤️ <span id="favoritesCount">0</span>
+        </div>
+        <div class="cart-icon" id="cartIcon" onclick="openCart()">
+            🛒 <span id="cartCount">0</span>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<div class="hero">
+    <div id="particles" class="particles"></div>
+    
+    <div class="center-content">
+        <h1>KAHVE <br> <span>TUTKUSU</span></h1>
+        <p>En taze çekirdeklerden gelen lezzet.</p>
+        <button class="cta-button" onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">Menüyü Gör</button>
+        
+        <div class="online-order-buttons">
+            <a href="https://yemeksepeti.com" target="_blank" class="order-btn yemeksepeti">
+                🍽️ Yemeksepeti ile Sipariş Ver
+            </a>
+            <a href="https://getiryemek.com" target="_blank" class="order-btn getir">
+                🚀 Getir ile Sipariş Ver
+            </a>
+        </div>
+    </div>
+
+    <div class="scroll-indicator">
+        <span>Scroll to explore</span>
+        <div class="arrow-down">↓</div>
+    </div>
+
+    <!-- Rotating Coffee Slider -->
+    <div class="banner">
+        <div class="slider" style="--quantity: 6;">
+        
+        <div class="item" style="--position: 1;">
+            <img src="/static/images/menu/latte.jpg" alt="Kahve 1">
+        </div>
+
+        <div class="item" style="--position: 2;">
+            <img src="/static/images/menu/espresso.jpg" alt="Kahve 2">
+        </div>
+
+        <div class="item" style="--position: 3;">
+            <img src="/static/images/menu/cappuccino.jpg" alt="Kahve 3">
+        </div>
+
+        <div class="item" style="--position: 4;">
+            <img src="/static/images/menu/mocha.jpg" alt="Kahve 4">
+        </div>
+
+        <div class="item" style="--position: 5;">
+            <img src="/static/images/menu/tiramisu.jpg" alt="Tatlı 1">
+        </div>
+
+        <div class="item" style="--position: 6;">
+            <img src="/static/images/menu/cheesecake.jpg" alt="Tatlı 2">
+        </div>
+
+    </div>
+    </div>
+</div>
+
+<!-- Daily Deal Banner -->
+<div class="daily-deal-banner">
+    <span class="daily-deal-text">Günün Menüsü: Filtre Kahve + Dilim Pasta sadece 180 TL!</span>
+    <button class="daily-deal-btn" onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">İncele</button>
+</div>
+
+<!-- About Section -->
+<section id="about" class="about-section">
+    <div class="container">
+        <h2>Hakkımızda</h2>
+        
+        <!-- Story Section -->
+        <div class="about-story">
+            <div class="story-text">
+                <h3>🍃 Bizim Hikayemiz</h3>
+                <p>2010 yılında küçük bir dükkan olarak başladık. O günlerde tek bir kahve makinesi ve tutku dolu bir kalpten ibarettik. Bugün ise binlerce müşterimize kaliteli kahve sunuyoruz.</p>
+                <p>Her çekirdeği özenle seçiyor, her fincanı sevgiyle hazırlıyoruz. Kahve sadece bir içecek değil, bizim için bir yaşam tarzı.</p>
+                <p>Özel seçilmiş Latin Amerika ve Afrika çekirdekleri ile hazırladığımız kahvelerimizle, her yudumda dünyanın en iyi lezzetlerini deneyimleyin.</p>
+            </div>
+            <div class="story-image">
+                <img src="/static/images/about-image.jpg" alt="Kahve Dükkanımız" style="width:100%; height:100%; object-fit:cover; border-radius:15px;">
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="about-timeline">
+            <h3 class="timeline-title">🗓️ Yolculuğumuz</h3>
+            <div class="timeline-items">
+                <div class="timeline-item">
+                    <div class="timeline-year">2010</div>
+                    <div class="timeline-content">
+                        <h4>İlk Adım</h4>
+                        <p>İlk dükkanımızı Kadıköy'de açtık</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2014</div>
+                    <div class="timeline-content">
+                        <h4>Kendi Kavurmamız</h4>
+                        <p>Özel kavurma makinemizi aldık</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2018</div>
+                    <div class="timeline-content">
+                        <h4>Organik Sertifika</h4>
+                        <p>%100 organik ürünler sunmaya başladık</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-content">
+                        <h4>Online Sipariş</h4>
+                        <p>Web sitemizi ve mobil uygulamamızı yayınladık</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">2026</div>
+                    <div class="timeline-content">
+                        <h4>Bugün</h4>
+                        <p>Sizlerle birlikte büyümeye devam ediyoruz</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Values Section -->
+        <div class="about-values">
+            <h3 class="values-title">💎 Değerlerimiz</h3>
+            <div class="values-grid">
+                <div class="value-card">
+                    <div class="value-icon">🌱</div>
+                    <h4>Sürdürülebilirlik</h4>
+                    <p>Doğaya saygılı üretim ve geri dönüşüm</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">🤝</div>
+                    <h4>Güven</h4>
+                    <p>Şeffaf ilişkiler ve kaliteli hizmet</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">🎯</div>
+                    <h4>Kalite</h4>
+                    <p>Hiçbir zaman ödün vermediğimiz ilkemiz</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">💡</div>
+                    <h4>Yenilikçilik</h4>
+                    <p>Sürekli gelişim ve yeni lezzetler</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="about-features">
+            <div class="feature">
+                <div class="feature-icon">☕</div>
+                <h3>Taze Kavrulmuş</h3>
+                <p>Her gün taze kavrulmuş çekirdekler</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌿</div>
+                <h3>Organik</h3>
+                <p>%100 doğal ve organik ürünler</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">❤️</div>
+                <h3>Özenle</h3>
+                <p>Ellerimizle hazırlanan lezzetler</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Menu Section -->
+<!-- Recently Viewed Section -->
+<section class="recently-viewed-section">
+    <div class="container">
+        <h2>👁️ Son Görüntüledikleriniz</h2>
+        <div class="recently-viewed-grid" id="recentlyViewedGrid">
+            <p class="no-recent">Henüz ürün görüntülemediniz</p>
+        </div>
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+<section id="bestsellers" class="bestsellers-section">
+    <div class="container">
+        <h2>🏆 En Çok Satanlar</h2>
+
+        <div class="bestsellers-grid" id="bestsellersGrid">
+            <!-- JS ile dinamik olarak doldurulacak -->
+        </div>
+    </div>
+</section>
+
+<section id="menu" class="menu-section">
+    <div class="container">
+        <h2>Menümüz</h2>
+        
+        <div class="menu-search">
+            <input type="text" id="menuSearch" placeholder="Ürün ara..." oninput="searchMenu()">
+            <span class="search-icon">🔍</span>
+        </div>
+        
+        <div class="menu-filters">
+            <button class="filter-btn active" onclick="filterMenu('all')">Tümü</button>
+            <button class="filter-btn" onclick="filterMenu('sıcak')">Sıcak İçecekler</button>
+            <button class="filter-btn" onclick="filterMenu('soğuk')">Soğuk İçecekler</button>
+            <button class="filter-btn" onclick="filterMenu('tatlı')">Tatlılar</button>
+            <button class="filter-btn" onclick="filterMenu('yemek')">Yemekler</button>
+        </div>
+        
+        <div class="menu-category">
+            <h3>☕ Sıcak İçecekler</h3>
+            <div class="menu-items">
+                <div class="menu-item" onclick="showProductDetail('Espresso', 65, 'Yoğun, kremsi İtalyan kahvesi', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/espresso.jpg" alt="Espresso">
+                    </div>
+                    <div class="item-name">Espresso</div>
+                    <div class="item-price">₺65</div>
+                    <div class="item-description">Yoğun, kremsi İtalyan kahvesi</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Espresso', 65)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Americano', 75, 'Espresso + sıcak su', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/americano.jpg" alt="Americano">
+                    </div>
+                    <div class="item-name">Americano</div>
+                    <div class="item-price">₺75</div>
+                    <div class="item-description">Espresso + sıcak su</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Americano', 75)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Latte', 95, 'Espresso + buharla ısıtılmış süt', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/latte.jpg" alt="Latte">
+                    </div>
+                    <div class="item-name">Latte</div>
+                    <div class="item-price">₺95</div>
+                    <div class="item-description">Espresso + buharla ısıtılmış süt</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Latte', 95)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Cappuccino', 90, 'Espresso, süt ve köpük', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/cappuccino.jpg" alt="Cappuccino">
+                    </div>
+                    <div class="item-name">Cappuccino</div>
+                    <div class="item-price">₺90</div>
+                    <div class="item-description">Espresso, süt ve köpük</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Cappuccino', 90)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Mocha', 105, 'Espresso, çikolata ve süt', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/mocha.jpg" alt="Mocha">
+                    </div>
+                    <div class="item-name">Mocha</div>
+                    <div class="item-price">₺105</div>
+                    <div class="item-description">Espresso, çikolata ve süt</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Mocha', 105)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Filtre Kahve', 70, 'Günlük kavrulmuş özel karışım', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/filter.jpg" alt="Filtre Kahve">
+                    </div>
+                    <div class="item-name">Filtre Kahve</div>
+                    <div class="item-price">₺70</div>
+                    <div class="item-description">Günlük kavrulmuş özel karışım</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Filtre Kahve', 70)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Flat White', 85, 'Avustralya usulü yoğun kahve', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/flatwhite.jpg" alt="Flat White">
+                    </div>
+                    <div class="item-name">Flat White</div>
+                    <div class="item-price">₺85</div>
+                    <div class="item-description">Avustralya usulü yoğun kahve</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Flat White', 85)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Macchiato', 80, 'Espresso + süt köpüğü', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/macchiato.jpg" alt="Macchiato">
+                    </div>
+                    <div class="item-name">Macchiato</div>
+                    <div class="item-price">₺80</div>
+                    <div class="item-description">Espresso + süt köpüğü</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Macchiato', 80)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Ristretto', 75, 'Yoğun kısa espresso', '☕')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/ristretto.jpg" alt="Ristretto">
+                    </div>
+                    <div class="item-name">Ristretto</div>
+                    <div class="item-price">₺75</div>
+                    <div class="item-description">Yoğun kısa espresso</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Ristretto', 75)">Sepete Ekle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3>🧊 Soğuk İçecekler</h3>
+            <div class="menu-items">
+                <div class="menu-item" onclick="showProductDetail('Soğuk Brew', 85, '12 saat demlenmiş soğuk kahve', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/coldbrew.jpg" alt="Soğuk Brew">
+                    </div>
+                    <div class="item-name">Soğuk Brew</div>
+                    <div class="item-price">₺85</div>
+                    <div class="item-description">12 saat demlenmiş soğuk kahve</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Soğuk Brew', 85)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Ice Latte', 95, 'Espresso, soğuk süt ve buz', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/icelatte.jpg" alt="Ice Latte">
+                    </div>
+                    <div class="item-name">Ice Latte</div>
+                    <div class="item-price">₺95</div>
+                    <div class="item-description">Espresso, soğuk süt ve buz</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Ice Latte', 95)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Frappe', 100, 'Karıştırılmış soğuk kahve', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/frappe.jpg" alt="Frappe">
+                    </div>
+                    <div class="item-name">Frappe</div>
+                    <div class="item-price">₺100</div>
+                    <div class="item-description">Karıştırılmış soğuk kahve</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Frappe', 100)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Affogato', 115, 'Dondurma üzerine espresso', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/affogato.jpg" alt="Affogato">
+                    </div>
+                    <div class="item-name">Affogato</div>
+                    <div class="item-price">₺115</div>
+                    <div class="item-description">Dondurma üzerine espresso</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Affogato', 115)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Nitro Cold Brew', 95, 'Nitrojen enjekte soğuk kahve', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/nitro.jpg" alt="Nitro Cold Brew">
+                    </div>
+                    <div class="item-name">Nitro Cold Brew</div>
+                    <div class="item-price">₺95</div>
+                    <div class="item-description">Nitrojen enjekte soğuk kahve</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Nitro Cold Brew', 95)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Ice Americano', 85, 'Buzlu Amerikan kahvesi', '🧊')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/iceamericano.jpg" alt="Ice Americano">
+                    </div>
+                    <div class="item-name">Ice Americano</div>
+                    <div class="item-price">₺85</div>
+                    <div class="item-description">Buzlu Amerikan kahvesi</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Ice Americano', 85)">Sepete Ekle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3>🍰 Tatlılar</h3>
+            <div class="menu-items">
+                <div class="menu-item" onclick="showProductDetail('Belçika Çikolatalı Sufle', 140, 'Sıcak Belçika çikolatası, vanilyalı dondurma ile servis edilir', '🍫')">
+                    <div class="product-image">
+                        <img src="/static/images/menu/brownie.jpg" alt="Belçika Çikolatalı Sufle">
+                    </div>
+                    <div class="item-name">Belçika Çikolatalı Sufle</div>
+                    <div class="item-price">₺140</div>
+                    <div class="item-description">Sıcak Belçika çikolatası, vanilyalı dondurma ile servis edilir</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Belçika Çikolatalı Sufle', 140)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Tiramisu', 130, 'İtalyan kahveli kek', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/tiramisu.jpg" alt="Tiramisu">
+                    </div>
+                    <div class="item-name">Tiramisu</div>
+                    <div class="item-price">₺130</div>
+                    <div class="item-description">İtalyan kahveli kek</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Tiramisu', 130)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Cheesecake', 125, 'Frambuazlı çikolatalı', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/cheesecake.jpg" alt="Cheesecake">
+                    </div>
+                    <div class="item-name">Cheesecake</div>
+                    <div class="item-price">₺125</div>
+                    <div class="item-description">Frambuazlı çikolatalı</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Cheesecake', 125)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Kurabiye Tabağı', 95, '3 çeşit ev yapımı kurabiye', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/cookies.jpg" alt="Kurabiye Tabağı">
+                    </div>
+                    <div class="item-name">Kurabiye Tabağı</div>
+                    <div class="item-price">₺95</div>
+                    <div class="item-description">3 çeşit ev yapımı kurabiye</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Kurabiye Tabağı', 95)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Brownie', 110, 'Cevizli yoğun çikolata', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/brownie.jpg" alt="Brownie">
+                    </div>
+                    <div class="item-name">Brownie</div>
+                    <div class="item-price">₺110</div>
+                    <div class="item-description">Cevizli yoğun çikolata</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Brownie', 110)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Profiterol', 120, 'Çikolata soslu profiterol', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/profiterol.jpg" alt="Profiterol">
+                    </div>
+                    <div class="item-name">Profiterol</div>
+                    <div class="item-price">₺120</div>
+                    <div class="item-description">Çikolata soslu profiterol</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Profiterol', 120)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Sütlaç', 100, 'Fırında sütlaç', '🍰')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/sutlac.jpg" alt="Sütlaç">
+                    </div>
+                    <div class="item-name">Sütlaç</div>
+                    <div class="item-price">₺100</div>
+                    <div class="item-description">Fırında sütlaç</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Sütlaç', 100)">Sepete Ekle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-category">
+            <h3>🍔 Yemekler</h3>
+            <div class="menu-items">
+                <div class="menu-item" onclick="showProductDetail('Özel Soslu Gurme Burger', 175, 'Ev yapımı özel sos, aged cheddar peyniri, karamelize soğan', '🍔')">
+                    <div class="product-image">
+                        <img src="/static/images/menu/doubleburger.jpg" alt="Özel Soslu Gurme Burger">
+                    </div>
+                    <div class="item-name">Özel Soslu Gurme Burger</div>
+                    <div class="item-price">₺175</div>
+                    <div class="item-description">Ev yapımı özel sos, aged cheddar peyniri, karamelize soğan</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Özel Soslu Gurme Burger', 175)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Cheeseburger', 155, 'Et köfte, cheddar peyniri, marul, domates', '🍔')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/cheeseburger.jpg" alt="Cheeseburger">
+                    </div>
+                    <div class="item-name">Cheeseburger</div>
+                    <div class="item-price">₺155</div>
+                    <div class="item-description">Et köfte, cheddar peyniri, marul, domates</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Cheeseburger', 155)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Doble Hamburger', 185, 'İki kat et köfte, cheddar, marul, domates', '🍔')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/doubleburger.jpg" alt="Doble Hamburger">
+                    </div>
+                    <div class="item-name">Doble Hamburger</div>
+                    <div class="item-price">₺185</div>
+                    <div class="item-description">İki kat et köfte, cheddar, marul, domates</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Doble Hamburger', 185)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Tavuk Burger', 135, 'Tavuk köfte, marul, domates, özel sos', '🍔')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/chickenburger.jpg" alt="Tavuk Burger">
+                    </div>
+                    <div class="item-name">Tavuk Burger</div>
+                    <div class="item-price">₺135</div>
+                    <div class="item-description">Tavuk köfte, marul, domates, özel sos</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Tavuk Burger', 135)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Patates Kızartması', 55, 'Kıvamlı kızarmış patates', '🍟')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/fries.jpg" alt="Patates Kızartması">
+                    </div>
+                    <div class="item-name">Patates Kızartması</div>
+                    <div class="item-price">₺55</div>
+                    <div class="item-description">Kıvamlı kızarmış patates</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Patates Kızartması', 55)">Sepete Ekle</button>
+                </div>
+                <div class="menu-item" onclick="showProductDetail('Sosisli Sandviç', 95, 'Sosis, cheddar, marul, domates', '🌭')">
+                    <div class="product-image">
+                        
+                        <img src="/static/images/menu/hotdog.jpg" alt="Sosisli Sandviç">
+                    </div>
+                    <div class="item-name">Sosisli Sandviç</div>
+                    <div class="item-price">₺95</div>
+                    <div class="item-description">Sosis, cheddar, marul, domates</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart('Sosisli Sandviç', 95)">Sepete Ekle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Memory Game -->
+<section id="game" class="game-section">
+    <div class="container">
+        <h2>🎯 Kahve Hafıza Oyunu</h2>
+        <p class="game-subtitle">Eşleşen kahve çiftlerini bulun!</p>
+        
+        <div class="game-status">
+            <div>Hamle: <span id="moves">0</span></div>
+            <div>Eşleşme: <span id="matches">0</span>/8</div>
+            <button onclick="resetMemoryGame()" class="reset-btn">🔄 Yeniden Başlat</button>
+        </div>
+        
+        <div class="memory-grid" id="memoryGrid">
+            <!-- Cards will be generated by JS -->
+        </div>
+        
+        <div id="winMessage" class="win-message">
+            <h3>🎉 Tebrikler!</h3>
+            <p>Tüm eşleşmeleri buldunuz!</p>
+            <button onclick="resetMemoryGame()" class="play-again-btn">Tekrar Oyna</button>
+        </div>
+    </div>
+</section>
+
+<!-- Discounts Section -->
+<section id="discounts" class="discounts-section">
+    <div class="container">
+        <h2>🔥 Bugüne Özel İndirimler</h2>
+
+        <div class="discount-countdown" id="discountCountdown">
+            <span class="countdown-label">⏰ Fırsat bitmesine:</span>
+            <div class="countdown-timer" id="countdownTimer">
+                <span class="cd-box" id="cdHours">05</span> :
+                <span class="cd-box" id="cdMinutes">23</span> :
+                <span class="cd-box" id="cdSeconds">47</span>
+            </div>
+        </div>
+
+        <div class="discounts-carousel">
+            <button class="carousel-btn prev" onclick="moveCarousel(-1)">&#8249;</button>
+            <div class="carousel-track-wrapper">
+                <div class="discounts-track" id="discountsTrack">
+                    <!-- JS ile dinamik olarak doldurulacak -->
+                </div>
+            </div>
+            <button class="carousel-btn next" onclick="moveCarousel(1)">&#8250;</button>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Section -->
+<section id="gallery" class="gallery-section">
+    <div class="container">
+        <h2>Müşteri Yorumları & Anlar</h2>
+        <p class="gallery-subtitle">Bizimle olan özel anlarınızı paylaşın</p>
+        
+        <div class="gallery-grid">
+            <!-- Photo 1 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/latte.jpg" alt="Latte">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"En iyi Latte burada!"</div>
+                    <div class="review-author">- Ahmet Y.</div>
+                    <div class="review-order">Latte</div>
+                </div>
+            </div>
+            
+            <!-- Photo 2 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/espresso.jpg" alt="Espresso">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Espresso mükemmel!"</div>
+                    <div class="review-author">- Elif K.</div>
+                    <div class="review-order">Espresso</div>
+                </div>
+            </div>
+            
+            <!-- Photo 3 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/mocha.jpg" alt="Mocha">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★☆</div>
+                    <div class="review-text">"Mocha favorim oldu"</div>
+                    <div class="review-author">- Mehmet D.</div>
+                    <div class="review-order">Mocha</div>
+                </div>
+            </div>
+            
+            <!-- Photo 4 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/coldbrew.jpg" alt="Soğuk Brew">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Soğuk Brew efsane!"</div>
+                    <div class="review-author">- Ayşe Ç.</div>
+                    <div class="review-order">Soğuk Brew</div>
+                </div>
+            </div>
+            
+            <!-- Photo 5 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/tiramisu.jpg" alt="Tiramisu">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Tiramisu enfes!"</div>
+                    <div class="review-author">- Can Ö.</div>
+                    <div class="review-order">Tiramisu</div>
+                </div>
+            </div>
+            
+            <!-- Photo 6 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/cheesecake.jpg" alt="Cheesecake">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★☆</div>
+                    <div class="review-text">"Cheesecake harika"</div>
+                    <div class="review-author">- Zeynep A.</div>
+                    <div class="review-order">Cheesecake</div>
+                </div>
+            </div>
+            
+            <!-- Photo 7 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/filter.jpg" alt="Filtre Kahve">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Filtre kahve kaliteli"</div>
+                    <div class="review-author">- Burak Ş.</div>
+                    <div class="review-order">Filtre Kahve</div>
+                </div>
+            </div>
+            
+            <!-- Photo 8 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/frappe.jpg" alt="Frappe">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Frappe çok başarılı"</div>
+                    <div class="review-author">- Gülşen Y.</div>
+                    <div class="review-order">Frappe</div>
+                </div>
+            </div>
+            
+            <!-- Photo 9 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/cappuccino.jpg" alt="Cappuccino">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Cappuccino muhteşem!"</div>
+                    <div class="review-author">- Kerem B.</div>
+                    <div class="review-order">Cappuccino</div>
+                </div>
+            </div>
+            
+            <!-- Photo 10 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/brownie.jpg" alt="Brownie">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★☆</div>
+                    <div class="review-text">"Brownie çok lezzetli"</div>
+                    <div class="review-author">- Selin K.</div>
+                    <div class="review-order">Brownie</div>
+                </div>
+            </div>
+            
+            <!-- Photo 11 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/macchiato.jpg" alt="Macchiato">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Macchiato favorim!"</div>
+                    <div class="review-author">- Oğuzhan T.</div>
+                    <div class="review-order">Macchiato</div>
+                </div>
+            </div>
+            
+            <!-- Photo 12 -->
+            <div class="gallery-card">
+                <img src="/static/images/menu/cookies.jpg" alt="Kurabiye Tabağı">
+                <div class="photo-review">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">"Kurabiyeler çıtır çıtır!"</div>
+                    <div class="review-author">- Deniz A.</div>
+                    <div class="review-order">Kurabiye Tabağı</div>
+                </div>
+            </div>
+        </div>
+        
+        <h3 class="gallery-reviews-title">Sizden Gelenler</h3>
+        <div class="reviews-list" id="galleryReviewsList">
+            <!-- JS ile doldurulacak -->
+        </div>
+        
+        <div class="review-form-wrapper">
+            <h3>Yorum Yaz</h3>
+            <form id="reviewForm" onsubmit="submitReview(event)">
+                <input type="text" id="reviewName" placeholder="Adınız" required>
+                <textarea id="reviewMessage" placeholder="Mesajınız" rows="4" required></textarea>
+                <button type="submit">Gönder</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Coffee Brewing Timer -->
+<section class="timer-section">
+    <div class="container">
+        <h2>☕ Kahve Hazırlama Zamanlayıcısı</h2>
+        <p class="timer-subtitle">Evde mükemmel kahve yapmak için profesyonel zamanlayıcı</p>
+        
+        <div class="timer-container">
+            <div class="timer-methods">
+                <button class="method-btn active" onclick="setTimer('pourover', 210)">V60 Pour Over</button>
+                <button class="method-btn" onclick="setTimer('frenchpress', 240)">French Press</button>
+                <button class="method-btn" onclick="setTimer('aeropress', 120)">AeroPress</button>
+                <button class="method-btn" onclick="setTimer('coldbrew', 43200)">Soğuk Brew</button>
+            </div>
+            
+            <div class="timer-display">
+                <div id="timerTime">03:30</div>
+                <div class="timer-controls">
+                    <button id="startBtn" onclick="startTimer()">▶ Başlat</button>
+                    <button onclick="resetTimer()">↺ Sıfırla</button>
+                </div>
+            </div>
+            
+            <div class="timer-steps">
+                <p id="stepInfo">Hazır olunca başlat düğmesine basın</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Daily Coffee Quote -->
+<section class="quote-section">
+    <div class="container">
+        <div class="quote-box">
+            <div class="quote-icon">☕</div>
+            <p id="dailyQuote">"Kahve olmadan uyanamam, kahve olmadan düşemem."</p>
+            <p class="quote-author">- Her zaman doğru</p>
+            <button onclick="newQuote()" class="new-quote-btn">Yeni Alıntı</button>
+        </div>
+    </div>
+</section>
+
+<!-- Daily Gift Spin Game -->
+<section id="gift" class="gift-section">
+    <div class="container">
+        <h2>🎁 Günlük Hediye Çarkı</h2>
+        <p class="gift-subtitle">Her gün bir hakkın var, indirim kazanma şansını dene!</p>
+        
+        <div class="gift-container">
+            <div class="gift-wheel">
+                <div class="wheel-inner" id="giftWheel">
+                    <div class="wheel-segment" style="--rot: 0deg">
+                        <span>%20</span>
+                    </div>
+                    <div class="wheel-segment" style="--rot: 60deg">
+                        <span>%10</span>
+                    </div>
+                    <div class="wheel-segment" style="--rot: 120deg">
+                        <span>Ücretsiz</span>
+                    </div>
+                    <div class="wheel-segment" style="--rot: 180deg">
+                        <span>%5</span>
+                    </div>
+                    <div class="wheel-segment" style="--rot: 240deg">
+                        <span>%15</span>
+                    </div>
+                    <div class="wheel-segment" style="--rot: 300deg">
+                        <span>Şansınızı Yeniden Deneyin</span>
+                    </div>
+                </div>
+                <div class="wheel-center"></div>
+                <div class="wheel-pointer"></div>
+            </div>
+            
+            <button id="spinBtn" onclick="spinWheel()" class="spin-button">
+                🎯 Çevir ve Kazan!
+            </button>
+            
+            <div class="gift-result" id="giftResult"></div>
+            
+            <div class="gift-info">
+                <p>Bugün kalan hakkınız: <strong id="remainingChances">1</strong></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Coffee Personality Quiz -->
+<section class="quiz-section">
+    <div class="container">
+        <h2>🧠 Kahve Kişilik Testi</h2>
+        <p class="quiz-subtitle">Hangi kahve size uygun?</p>
+        
+        <div class="quiz-container">
+            <div id="quizQuestion">Sabahları nasıl uyanırsınız?</div>
+            
+            <div class="quiz-options">
+                <button class="quiz-option" onclick="answerQuiz(1)">Alarmdan hemen sonra kalkarım</button>
+                <button class="quiz-option" onclick="answerQuiz(2)">Biraz uyumaya devam ederim</button>
+                <button class="quiz-option" onclick="answerQuiz(3)">Zorla uyanırım</button>
+                <button class="quiz-option" onclick="answerQuiz(4)">Ben hiç uyumam</button>
+            </div>
+            
+            <div class="quiz-result" id="quizResult"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Perfect Coffee Calculator -->
+<section class="calculator-section">
+    <div class="container">
+        <h2>⚖️ Mükemmel Kahve Hesaplayıcı</h2>
+        <p class="calc-subtitle">En iyi oran için kahve ve su miktarını hesaplayın</p>
+        
+        <div class="calculator-container">
+            <div class="calc-inputs">
+                <div class="calc-group">
+                    <label>Kahve Miktarı (gr)</label>
+                    <input type="number" id="coffeeAmount" value="15" min="5" max="100" oninput="calculateCoffee()">
+                </div>
+                <div class="calc-group">
+                    <label>Su Miktarı (ml)</label>
+                    <input type="number" id="waterAmount" value="250" min="50" max="1000" oninput="calculateCoffee()">
+                </div>
+                <div class="calc-group">
+                    <label>Demleme Oranı</label>
+                    <select id="coffeeRatio" oninput="calculateCoffee()">
+                        <option value="15">1:15 (Standart)</option>
+                        <option value="16">1:16 (Daha Hafif)</option>
+                        <option value="14">1:14 (Daha Yoğun)</option>
+                        <option value="17">1:17 (Filtre Kahve)</option>
+                        <option value="13">1:13 (Espresso)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="calc-result">
+                <div class="result-item">
+                    <span>Önerilen Kahve:</span>
+                    <strong id="resultCoffee">16.7 gr</strong>
+                </div>
+                <div class="result-item">
+                    <span>Önerilen Su:</span>
+                    <strong id="resultWater">250 ml</strong>
+                </div>
+                <div class="result-item">
+                    <span>Demleme Süresi:</span>
+                    <strong id="resultTime">3:30</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Reservation Section -->
+<section id="reservation" class="reservation-section">
+    <div class="container">
+        <h2>📅 Masa Rezervasyonu</h2>
+        
+        <form id="reservationForm" class="reservation-form" onsubmit="submitReservation(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" name="name" required placeholder="Adınız ve soyadınız">
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="tel" name="phone" required placeholder="555 123 45 67">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tarih</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Saat</label>
+                    <input type="time" name="time" required min="07:00" max="22:00">
+                </div>
+                <div class="form-group">
+                    <label>Kişi Sayısı</label>
+                    <select name="guests" required>
+                        <option value="">Seçiniz</option>
+                        <option value="1">1 Kişi</option>
+                        <option value="2">2 Kişi</option>
+                        <option value="3">3 Kişi</option>
+                        <option value="4">4 Kişi</option>
+                        <option value="5">5+ Kişi</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Ek Not</label>
+                <textarea name="notes" placeholder="Özel isteğiniz var mı?" rows="3"></textarea>
+            </div>
+            
+            <button type="submit" class="reservation-btn">Rezervasyon Yap</button>
+        </form>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="container">
+        <h2>İletişim</h2>
+        <div class="contact-content">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div>
+                        <h4>Adres</h4>
+                        <p>Atatürk Bulvarı No:123, Kadıköy<br>İstanbul, Türkiye 34700</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <div>
+                        <h4>Telefon</h4>
+                        <p>+90 216 123 45 67</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">🕐</div>
+                    <div>
+                        <h4>Çalışma Saatleri</h4>
+                        <p>Pazartesi - Cuma: 07:00 - 23:00<br>Cumartesi - Pazar: 08:00 - 23:00</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">✉️</div>
+                    <div>
+                        <h4>E-posta</h4>
+                        <p>info@kahvetutkusu.com</p>
+                    </div>
+                </div>
+                
+                <div class="social-links">
+                    <h4>Bizi Takip Edin</h4>
+                    <div class="social-icons">
+                        <a href="https://facebook.com/kahvetutkusu" target="_blank" class="social-icon">📘 Facebook</a>
+                        <a href="https://instagram.com/kahvetutkusu" target="_blank" class="social-icon">📸 Instagram</a>
+                        <a href="https://twitter.com/kahvetutkusu" target="_blank" class="social-icon">🐦 Twitter</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-map">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3011.0!2d29.0!3d41.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDAwJzAwLjAiTiAyOcKwMDAnMDAuMCJF!5e0!3m2!1str!2str!4v1650000000000!5m2!1str!2str"
+                    width="100%"
+                    height="400"
+                    style="border:0; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Detail Modal -->
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeProductModal()">&times;</span>
+        <div class="product-detail">
+            <img id="modalImage" class="product-icon" src="" alt="">
+            <h2 id="modalTitle">Ürün Adı</h2>
+            <p id="modalDescription">Ürün açıklaması</p>
+            <div class="product-price" id="modalPrice">₺0</div>
+            <div class="product-actions">
+                <div class="quantity-selector">
+                    <button onclick="changeQuantity(-1)">-</button>
+                    <span id="quantity">1</span>
+                    <button onclick="changeQuantity(1)">+</button>
+                </div>
+                <button class="favorite-btn" id="favoriteBtn" onclick="toggleFavorite()">❤️ Favorilere Ekle</button>
+                <button class="add-to-cart-btn" onclick="addProductToCart()">Sepete Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Favorites Modal -->
+<div id="favoritesModal" class="modal">
+    <div class="modal-content cart-modal">
+        <span class="close" onclick="closeFavorites()">&times;</span>
+        <h2>❤️ Favorilerim</h2>
+        <div id="favoritesItems" class="cart-items"></div>
+        <p class="empty-cart" id="emptyFavorites" style="display: none; text-align: center; padding: 40px; color: #666; font-style: italic;">Henüz favori ürününüz yok</p>
+    </div>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal">
+    <div class="modal-content cart-modal">
+        <span class="close" onclick="closeCart()">&times;</span>
+        <h2>Sepetiniz</h2>
+        <div id="cartItems" class="cart-items"></div>
+        <div class="cart-total">
+            <span>Toplam:</span>
+            <span id="cartTotal">₺0</span>
+        </div>
+        <button class="checkout-btn" onclick="showPayment()">Ödemeye Geç</button>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content payment-modal">
+        <span class="close" onclick="closePayment()">&times;</span>
+        <h2>Sipariş Bilgileri</h2>
+        <form id="paymentForm" onsubmit="processPayment(event)">
+            <div class="form-group">
+                <label>Ad Soyad *</label>
+                <input type="text" id="orderName" required placeholder="Adınız ve soyadınız">
+            </div>
+            <div class="form-group">
+                <label>Telefon *</label>
+                <input type="tel" id="orderPhone" required placeholder="555 123 45 67">
+            </div>
+            <div class="form-group">
+                <label>E-posta</label>
+                <input type="email" id="orderEmail" placeholder="ornek@email.com">
+            </div>
+            <div class="form-group">
+                <label>Adres *</label>
+                <textarea id="orderAddress" required placeholder="Teslimat adresiniz" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Sipariş Notu</label>
+                <textarea id="orderNotes" placeholder="Özel isteğiniz var mı?" rows="2"></textarea>
+            </div>
+            <div class="payment-total">
+                <span>Ödenecek Tutar:</span>
+                <span id="paymentTotal">₺0</span>
+            </div>
+            <button type="submit" class="pay-btn">Siparişi Tamamla</button>
+        </form>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="/static/logo.png.png" alt="Logo">
+                <p>© 2026 Kahve Tutkusu</p>
+                <p class="brand-info">Taze kahve çekirdeklerinden hazırlanan en lezzetli kahveler</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="/static/dönme.js"></script>
+<script>
+// Language System
+const translations = {
+    tr: {
+        'hero_title': 'KAHVE <br> <span>TUTKUSU</span>',
+        'hero_subtitle': 'En taze çekirdeklerden gelen lezzet.',
+        'hero_cta': 'Menüyü Gör',
+        'about_title': 'Hakkımızda',
+        'story_title': '🍃 Bizim Hikayemiz',
+        'timeline_title': '🗓️ Yolculuğumuz',
+        'values_title': '💎 Değerlerimiz',
+        'features_title': 'Taze Kavrulmuş',
+        'menu_title': 'Menümüz',
+        'bestsellers_title': '🏆 En Çok Satanlar',
+        'recent_title': '👁️ Son Görüntüledikleriniz',
+        'gallery_title': 'Galeri',
+        'reservation_title': 'Rezervasyon',
+        'contact_title': 'İletişim',
+        'cart_title': 'Sepetiniz',
+        'total': 'Toplam:',
+        'checkout': 'Ödemeye Geç',
+        'order_info': 'Sipariş Bilgileri',
+        'full_name': 'Ad Soyad *',
+        'phone': 'Telefon *',
+        'email': 'E-posta',
+        'address': 'Adres *',
+        'notes': 'Sipariş Notu',
+        'payment_amount': 'Ödenecek Tutar:',
+        'complete_order': 'Siparişi Tamamla',
+        'search_placeholder': 'Ürün ara...',
+        'no_recent': 'Henüz ürün görüntülemediniz',
+        'footer_text': 'Taze kahve çekirdeklerinden hazırlanan en lezzetli kahveler',
+        'daily_deal': 'Günün Menüsü: Filtre Kahve + Dilim Pasta sadece 180 TL!',
+        'daily_deal_btn': 'İncele',
+        'scroll_text': 'Scroll to explore',
+        'order_yemeksepeti': '🍽️ Yemeksepeti ile Sipariş Ver',
+        'order_getir': '🚀 Getir ile Sipariş Ver'
+    },
+    en: {
+        'hero_title': 'COFFEE <br> <span>PASSION</span>',
+        'hero_subtitle': 'Taste from the freshest beans.',
+        'hero_cta': 'View Menu',
+        'about_title': 'About Us',
+        'story_title': '🍃 Our Story',
+        'timeline_title': '🗓️ Our Journey',
+        'values_title': '💎 Our Values',
+        'features_title': 'Freshly Roasted',
+        'menu_title': 'Our Menu',
+        'bestsellers_title': '🏆 Best Sellers',
+        'recent_title': '👁️ Recently Viewed',
+        'gallery_title': 'Gallery',
+        'reservation_title': 'Reservation',
+        'contact_title': 'Contact',
+        'cart_title': 'Your Cart',
+        'total': 'Total:',
+        'checkout': 'Proceed to Payment',
+        'order_info': 'Order Information',
+        'full_name': 'Full Name *',
+        'phone': 'Phone *',
+        'email': 'Email',
+        'address': 'Address *',
+        'notes': 'Order Note',
+        'payment_amount': 'Amount to Pay:',
+        'complete_order': 'Complete Order',
+        'search_placeholder': 'Search products...',
+        'no_recent': 'No recently viewed products',
+        'footer_text': 'The most delicious coffees prepared from fresh coffee beans',
+        'daily_deal': 'Daily Deal: Filter Coffee + Slice of Cake only 180 TL!',
+        'daily_deal_btn': 'View',
+        'scroll_text': 'Scroll to explore',
+        'order_yemeksepeti': '🍽️ Order with Yemeksepeti',
+        'order_getir': '🚀 Order with Getir'
+    }
+};
+
+// Cookie helper functions
+function setCookie(name, value, days) {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/';
+}
+
+function getCookie(name) {
+    return document.cookie.split('; ').reduce((r, v) => {
+        const parts = v.split('=');
+        return parts[0] === name ? decodeURIComponent(parts[1]) : r;
+    }, '');
+}
+
+let currentLang = getCookie('user_lang') || 'tr';
+
+function setLanguage(lang) {
+    currentLang = lang;
+    setCookie('user_lang', lang, 365); // 1 yıl
+    
+    // Update buttons
+    document.getElementById('lang-tr').classList.toggle('active', lang === 'tr');
+    document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+    
+    // Update navigation
+    document.querySelectorAll('.nav-links a[data-tr]').forEach(link => {
+        link.textContent = link.getAttribute('data-' + lang);
+    });
+    
+    // Update hero section
+    const heroTitle = document.querySelector('.hero h1');
+    if (heroTitle) heroTitle.innerHTML = translations[lang]['hero_title'];
+    
+    const heroSubtitle = document.querySelector('.hero p');
+    if (heroSubtitle) heroSubtitle.textContent = translations[lang]['hero_subtitle'];
+    
+    const heroCta = document.querySelector('.cta-button');
+    if (heroCta) heroCta.textContent = translations[lang]['hero_cta'];
+    
+    // Update order buttons
+    const yemeksepetiBtn = document.querySelector('.order-btn.yemeksepeti');
+    if (yemeksepetiBtn) yemeksepetiBtn.textContent = translations[lang]['order_yemeksepeti'];
+    
+    const getirBtn = document.querySelector('.order-btn.getir');
+    if (getirBtn) getirBtn.textContent = translations[lang]['order_getir'];
+    
+    // Update daily deal
+    const dailyDealText = document.querySelector('.daily-deal-text');
+    if (dailyDealText) dailyDealText.textContent = translations[lang]['daily_deal'];
+    
+    const dailyDealBtn = document.querySelector('.daily-deal-btn');
+    if (dailyDealBtn) dailyDealBtn.textContent = translations[lang]['daily_deal_btn'];
+    
+    // Update scroll indicator
+    const scrollText = document.querySelector('.scroll-indicator span');
+    if (scrollText) scrollText.textContent = translations[lang]['scroll_text'];
+    
+    // Update about section
+    const aboutTitle = document.querySelector('#about h2');
+    if (aboutTitle) aboutTitle.textContent = translations[lang]['about_title'];
+    
+    const storyTitle = document.querySelector('.story-text h3');
+    if (storyTitle) storyTitle.textContent = translations[lang]['story_title'];
+    
+    const timelineTitle = document.querySelector('.timeline-title');
+    if (timelineTitle) timelineTitle.textContent = translations[lang]['timeline_title'];
+    
+    const valuesTitle = document.querySelector('.values-title');
+    if (valuesTitle) valuesTitle.textContent = translations[lang]['values_title'];
+    
+    // Update menu section
+    const menuTitle = document.querySelector('#menu h2');
+    if (menuTitle) menuTitle.textContent = translations[lang]['menu_title'];
+    
+    const searchInput = document.getElementById('menuSearch');
+    if (searchInput) searchInput.placeholder = translations[lang]['search_placeholder'];
+    
+    // Update bestsellers
+    const bestsellersTitle = document.querySelector('#bestsellers h2');
+    if (bestsellersTitle) bestsellersTitle.textContent = translations[lang]['bestsellers_title'];
+    
+    // Update recently viewed
+    const recentTitle = document.querySelector('.recently-viewed-section h2');
+    if (recentTitle) recentTitle.textContent = translations[lang]['recent_title'];
+    
+    const noRecent = document.querySelector('.no-recent');
+    if (noRecent) noRecent.textContent = translations[lang]['no_recent'];
+    
+    // Update cart modal
+    const cartTitle = document.querySelector('#cartModal h2');
+    if (cartTitle) cartTitle.textContent = translations[lang]['cart_title'];
+    
+    const cartTotalLabel = document.querySelector('.cart-total span:first-child');
+    if (cartTotalLabel) cartTotalLabel.textContent = translations[lang]['total'];
+    
+    const checkoutBtn = document.querySelector('.checkout-btn');
+    if (checkoutBtn) checkoutBtn.textContent = translations[lang]['checkout'];
+    
+    // Update payment modal
+    const paymentTitle = document.querySelector('#paymentModal h2');
+    if (paymentTitle) paymentTitle.textContent = translations[lang]['order_info'];
+    
+    const labels = document.querySelectorAll('#paymentForm label');
+    if (labels.length >= 5) {
+        labels[0].textContent = translations[lang]['full_name'];
+        labels[1].textContent = translations[lang]['phone'];
+        labels[2].textContent = translations[lang]['email'];
+        labels[3].textContent = translations[lang]['address'];
+        labels[4].textContent = translations[lang]['notes'];
+    }
+    
+    const paymentTotalLabel = document.querySelector('.payment-total span:first-child');
+    if (paymentTotalLabel) paymentTotalLabel.textContent = translations[lang]['payment_amount'];
+    
+    const payBtn = document.querySelector('.pay-btn');
+    if (payBtn) payBtn.textContent = translations[lang]['complete_order'];
+    
+    // Update footer
+    const footerText = document.querySelector('.brand-info');
+    if (footerText) footerText.textContent = translations[lang]['footer_text'];
+    
+    // Update HTML lang attribute
+    document.documentElement.lang = lang;
+    
+    // Reload menu items from API with new language
+    if (typeof loadMenuItems === 'function') {
+        loadMenuItems();
+    }
+}
+
+// Initialize language on page load
+document.addEventListener('DOMContentLoaded', function() {
+    setLanguage(currentLang);
+});
+</script>
+</body>
+</html>

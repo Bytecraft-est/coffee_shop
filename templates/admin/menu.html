@@ -1,0 +1,343 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Menü Yönetimi - Kahve Admin{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+    <h1 class="text-3xl font-bold text-gray-800">Menü Yönetimi</h1>
+    <button onclick="document.getElementById('addModal').showModal()" class="btn-primary">
+        <i class="fas fa-plus mr-2"></i>
+        Yeni Ürün Ekle
+    </button>
+</div>
+
+<!-- Kategori Filtreleri -->
+<div class="flex gap-2 mb-6" id="categoryFilters">
+    <button onclick="filterCategory('all')" class="filter-btn px-4 py-2 rounded-lg bg-primary text-white" data-filter="all">Tümü</button>
+    <button onclick="filterCategory('sicak')" class="filter-btn px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300" data-filter="sicak">Sıcak İçecekler</button>
+    <button onclick="filterCategory('soguk')" class="filter-btn px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300" data-filter="soguk">Soğuk İçecekler</button>
+    <button onclick="filterCategory('tatli')" class="filter-btn px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300" data-filter="tatli">Tatlılar</button>
+    <button onclick="filterCategory('yemek')" class="filter-btn px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300" data-filter="yemek">Yemekler</button>
+</div>
+
+<!-- Ürün Listesi -->
+<div class="card">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Ürün</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Kategori</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Fiyat</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Durum</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Özellikler</th>
+                    <th class="text-right py-3 px-4 font-medium text-gray-600">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50" data-category="{{ item.category }}">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center gap-3">
+                            {% if item.image %}
+                            <img src="/static/{{ item.image }}" alt="{{ item.name }}" class="w-12 h-12 object-cover rounded-lg">
+                            {% else %}
+                            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-2xl">
+                                {{ item.icon or '☕' }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <p class="font-medium text-gray-800">{{ item.name }}</p>
+                                <p class="text-sm text-gray-500">{{ item.description[:50] }}...</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4">
+                        <span class="px-2 py-1 rounded text-xs font-medium {% if item.category == 'sicak' %}bg-orange-100 text-orange-800{% elif item.category == 'soguk' %}bg-blue-100 text-blue-800{% elif item.category == 'tatli' %}bg-pink-100 text-pink-800{% else %}bg-green-100 text-green-800{% endif %}">
+                            {% if item.category == 'sicak' %}Sıcak{% elif item.category == 'soguk' %}Soğuk{% elif item.category == 'tatli' %}Tatlı{% else %}Yemek{% endif %}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 font-medium">₺{{ "%.2f"|format(item.price) }}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-2 py-1 rounded text-xs font-medium {% if item.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {% if item.is_active %}Aktif{% else %}Pasif{% endif %}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex gap-1">
+                            {% if item.is_bestseller %}
+                            <span class="px-2 py-1 rounded text-xs bg-yellow-100 text-yellow-800">🏆 Çok Satan</span>
+                            {% endif %}
+                            {% if item.is_discount %}
+                            <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">%{{ item.discount_percent }} İndirim</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-right">
+                        <button onclick="editItem({{ item|tojson }})" class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <a href="{{ url_for('delete_menu_item', id=item.id) }}" onclick="return confirm('Silmek istediğinize emin misiniz?')" class="p-2 text-red-600 hover:bg-red-100 rounded-lg">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-gray-500">Henüz ürün eklenmemiş</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Ekleme Modalı -->
+<dialog id="addModal" class="rounded-xl shadow-2xl p-0 w-full max-w-lg">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-800">Yeni Ürün Ekle</h2>
+            <button onclick="document.getElementById('addModal').close()" class="p-2 hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_menu_item') }}" enctype="multipart/form-data" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Ürün Adı (TR)') }}</label>
+                    <input type="text" name="name" required class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Ürün Adı (EN)') }}</label>
+                    <input type="text" name="name_en" class="input-field">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Kategori') }}</label>
+                    <select name="category" required class="input-field">
+                        <option value="sicak">{{ _('Sıcak İçecek') }}</option>
+                        <option value="soguk">{{ _('Soğuk İçecek') }}</option>
+                        <option value="tatli">{{ _('Tatlı') }}</option>
+                        <option value="yemek">{{ _('Yemek') }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Fiyat (₺)') }}</label>
+                    <input type="number" name="price" step="0.01" required class="input-field">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Açıklama (TR)') }}</label>
+                    <textarea name="description" rows="2" class="input-field"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Açıklama (EN)') }}</label>
+                    <textarea name="description_en" rows="2" class="input-field"></textarea>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('İkon') }}</label>
+                    <input type="text" name="icon" placeholder="☕" class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('İndirim Oranı (%)') }}</label>
+                    <input type="number" name="discount_percent" min="0" max="100" placeholder="0" class="input-field">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Resim Yükle') }}</label>
+                    <input type="file" name="image_file" accept="image/*" class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('veya Resim Yolu') }}</label>
+                    <input type="text" name="image" placeholder="images/menu/urun.jpg" class="input-field">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_bestseller" class="rounded">
+                    <span class="text-sm">{{ _('Çok Satan') }}</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_discount" class="rounded">
+                    <span class="text-sm">{{ _('İndirimli') }}</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_active" checked class="rounded">
+                    <span class="text-sm">{{ _('Aktif') }}</span>
+                </label>
+            </div>
+            <div class="flex gap-3 justify-end pt-4">
+                <button type="button" onclick="document.getElementById('addModal').close()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    {{ _('İptal') }}
+                </button>
+                <button type="submit" class="btn-primary">
+                    {{ _('Kaydet') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Düzenleme Modalı -->
+<dialog id="editModal" class="rounded-xl shadow-2xl p-0 w-full max-w-lg">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-800">Ürün Düzenle</h2>
+            <button onclick="document.getElementById('editModal').close()" class="p-2 hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form id="editForm" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div id="editImagePreview" class="mb-2 hidden">
+                <img id="editPreviewImg" src="" alt="" class="w-24 h-24 object-cover rounded-lg">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Ürün Adı (TR)') }}</label>
+                    <input type="text" name="name" id="editName" required class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Ürün Adı (EN)') }}</label>
+                    <input type="text" name="name_en" id="editNameEn" class="input-field">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Kategori') }}</label>
+                    <select name="category" id="editCategory" required class="input-field">
+                        <option value="sicak">{{ _('Sıcak İçecek') }}</option>
+                        <option value="soguk">{{ _('Soğuk İçecek') }}</option>
+                        <option value="tatli">{{ _('Tatlı') }}</option>
+                        <option value="yemek">{{ _('Yemek') }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Fiyat (₺)') }}</label>
+                    <input type="number" name="price" id="editPrice" step="0.01" required class="input-field">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Açıklama (TR)') }}</label>
+                    <textarea name="description" id="editDescription" rows="2" class="input-field"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Açıklama (EN)') }}</label>
+                    <textarea name="description_en" id="editDescriptionEn" rows="2" class="input-field"></textarea>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('İkon') }}</label>
+                    <input type="text" name="icon" id="editIcon" placeholder="☕" class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('İndirim Oranı (%)') }}</label>
+                    <input type="number" name="discount_percent" id="editDiscountPercent" min="0" max="100" class="input-field">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Yeni Resim Yükle') }}</label>
+                    <input type="file" name="image_file" accept="image/*" class="input-field">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Mevcut Resim Yolu') }}</label>
+                    <input type="text" name="image" id="editImage" placeholder="images/menu/urun.jpg" class="input-field">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4">
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_bestseller" id="editBestseller" class="rounded">
+                    <span class="text-sm">{{ _('Çok Satan') }}</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_discount" id="editDiscount" class="rounded">
+                    <span class="text-sm">{{ _('İndirimli') }}</span>
+                </label>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_active" id="editActive" class="rounded">
+                    <span class="text-sm">{{ _('Aktif') }}</span>
+                </label>
+            </div>
+            
+            <div class="flex gap-3 justify-end pt-4">
+                <button type="button" onclick="document.getElementById('editModal').close()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    {{ _('İptal') }}
+                </button>
+                <button type="submit" class="btn-primary">
+                    {{ _('Güncelle') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterCategory(category) {
+    var rows = document.querySelectorAll('tbody tr[data-category]');
+    rows.forEach(function(row) {
+        if (category === 'all' || row.getAttribute('data-category') === category) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    var buttons = document.querySelectorAll('#categoryFilters .filter-btn');
+    buttons.forEach(function(btn) {
+        if (btn.getAttribute('data-filter') === category) {
+            btn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+            btn.classList.add('bg-primary', 'text-white');
+        } else {
+            btn.classList.remove('bg-primary', 'text-white');
+            btn.classList.add('bg-gray-200', 'hover:bg-gray-300');
+        }
+    });
+}
+
+function editItem(item) {
+    document.getElementById('editForm').action = `/admin/menu/edit/${item.id}`;
+    document.getElementById('editName').value = item.name;
+    document.getElementById('editNameEn').value = item.name_en || '';
+    document.getElementById('editCategory').value = item.category;
+    document.getElementById('editPrice').value = item.price;
+    document.getElementById('editIcon').value = item.icon || '';
+    document.getElementById('editDescription').value = item.description || '';
+    document.getElementById('editDescriptionEn').value = item.description_en || '';
+    document.getElementById('editImage').value = item.image || '';
+    document.getElementById('editBestseller').checked = Boolean(item.is_bestseller);
+    document.getElementById('editDiscount').checked = Boolean(item.is_discount);
+    document.getElementById('editActive').checked = Boolean(item.is_active);
+    document.getElementById('editDiscountPercent').value = item.discount_percent || 0;
+
+    var previewImg = document.getElementById('editPreviewImg');
+    var previewDiv = document.getElementById('editImagePreview');
+        if (item.image) {
+            previewImg.src = '/static/' + item.image;
+        previewDiv.classList.remove('hidden');
+    } else {
+        previewDiv.classList.add('hidden');
+    }
+
+    document.getElementById('editModal').showModal();
+}
+
+    document.getElementById('editModal').showModal();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Site Ayarları - Kahve Admin{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">{{ _('Site Ayarları') }}</h1>
+    <p class="text-gray-500 mt-1">{{ _('Site genel ayarlarını düzenleyin') }}</p>
+</div>
+
+<div class="card">
+    <form method="POST" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Site Başlığı (TR)') }}</label>
+                <input type="text" name="site_title" value="{{ settings.site_title or '' }}" class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Site Başlığı (EN)') }}</label>
+                <input type="text" name="site_title_en" value="{{ settings.site_title_en or '' }}" class="input-field">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Site Açıklaması (TR)') }}</label>
+                <input type="text" name="site_description" value="{{ settings.site_description or '' }}" class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Site Açıklaması (EN)') }}</label>
+                <input type="text" name="site_description_en" value="{{ settings.site_description_en or '' }}" class="input-field">
+            </div>
+        </div>
+
+        <hr class="border-gray-200">
+        <h3 class="text-lg font-bold text-gray-800">{{ _('İletişim Bilgileri') }}</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Adres (TR)') }}</label>
+                <input type="text" name="address" value="{{ settings.address or '' }}" class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Adres (EN)') }}</label>
+                <input type="text" name="address_en" value="{{ settings.address_en or '' }}" class="input-field">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Telefon') }}</label>
+                <input type="text" name="phone" value="{{ settings.phone or '' }}" class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('E-posta') }}</label>
+                <input type="email" name="email" value="{{ settings.email or '' }}" class="input-field">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Çalışma Saatleri (TR)') }}</label>
+                <input type="text" name="working_hours" value="{{ settings.working_hours or '' }}" class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ _('Çalışma Saatleri (EN)') }}</label>
+                <input type="text" name="working_hours_en" value="{{ settings.working_hours_en or '' }}" class="input-field">
+            </div>
+        </div>
+
+        <hr class="border-gray-200">
+        <h3 class="text-lg font-bold text-gray-800">{{ _('Sosyal Medya') }}</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Instagram</label>
+                <input type="url" name="instagram" value="{{ settings.instagram or '' }}" placeholder="https://instagram.com/..." class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Facebook</label>
+                <input type="url" name="facebook" value="{{ settings.facebook or '' }}" placeholder="https://facebook.com/..." class="input-field">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Twitter</label>
+                <input type="url" name="twitter" value="{{ settings.twitter or '' }}" placeholder="https://twitter.com/..." class="input-field">
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save mr-2"></i>
+                {{ _('Ayarları Kaydet') }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

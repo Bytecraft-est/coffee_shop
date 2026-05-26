@@ -1,0 +1,141 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Siparişler - Kahve Admin{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+    <h1 class="text-3xl font-bold text-gray-800">Siparişler</h1>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm">Toplam Sipariş</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ orders|length }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-shopping-bag text-blue-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm">Bekleyen</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm">Hazırlanıyor</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ orders|selectattr('status', 'equalto', 'preparing')|list|length }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-fire text-orange-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm">Teslim Edildi</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ orders|selectattr('status', 'equalto', 'delivered')|list|length }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-check text-green-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sipariş Listesi -->
+<div class="card">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">ID</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Müşteri</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Sipariş Detayı</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Toplam</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Durum</th>
+                    <th class="text-left py-3 px-4 font-medium text-gray-600">Tarih</th>
+                    <th class="text-right py-3 px-4 font-medium text-gray-600">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-4 px-4 font-medium text-gray-800">#{{ order.id }}</td>
+                    <td class="py-4 px-4">
+                        <div>
+                            <p class="font-medium text-gray-800">{{ order.customer_name }}</p>
+                            <p class="text-sm text-gray-500">{{ order.customer_phone }}</p>
+                            <p class="text-sm text-gray-500">{{ order.customer_email or '-' }}</p>
+                            <p class="text-sm text-gray-500 truncate max-w-xs">{{ order.customer_address }}</p>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="space-y-1">
+                            {% for item in (order.items|fromjson) %}
+                            <div class="text-sm text-gray-700">
+                                {{ item.name }} x{{ item.quantity }} — ₺{{ item.price * item.quantity }}
+                            </div>
+                            {% endfor %}
+                            {% if order.notes %}
+                            <div class="text-xs text-gray-400 mt-1">Not: {{ order.notes }}</div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 font-bold text-gray-800">₺{{ "%.2f"|format(order.total_amount) }}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium
+                            {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                            {% elif order.status == 'preparing' %}bg-orange-100 text-orange-800
+                            {% elif order.status == 'delivered' %}bg-green-100 text-green-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {% if order.status == 'pending' %}Bekliyor
+                            {% elif order.status == 'preparing' %}Hazırlanıyor
+                            {% elif order.status == 'delivered' %}Teslim Edildi
+                            {% else %}İptal{% endif %}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-sm text-gray-500">{{ order.created_at }}</td>
+                    <td class="py-4 px-4 text-right">
+                        <div class="flex flex-col gap-2 items-end">
+                            {% if order.status == 'pending' %}
+                            <a href="{{ url_for('update_order_status', id=order.id, status='preparing') }}" class="text-xs px-3 py-1 bg-orange-100 text-orange-800 rounded hover:bg-orange-200">
+                                Hazırlanıyor
+                            </a>
+                            {% endif %}
+                            {% if order.status in ['pending', 'preparing'] %}
+                            <a href="{{ url_for('update_order_status', id=order.id, status='delivered') }}" class="text-xs px-3 py-1 bg-green-100 text-green-800 rounded hover:bg-green-200">
+                                Teslim Edildi
+                            </a>
+                            <a href="{{ url_for('update_order_status', id=order.id, status='cancelled') }}" class="text-xs px-3 py-1 bg-red-100 text-red-800 rounded hover:bg-red-200">
+                                İptal
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="py-8 text-center text-gray-500">Henüz sipariş yok</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
